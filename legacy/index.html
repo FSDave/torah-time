@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torah Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #f9f5ef;
+  --navy:     #162040;
+  --gold:     #c9a63f;
+  --gold-lt:  #f0e6c8;
+  --white:    #ffffff;
+  --text:     #1e2235;
+  --muted:    #6b7280;
+  --border:   #e4ddd0;
+  --shadow:   0 2px 24px rgba(22,32,64,0.09);
+  --radius:   14px;
+}
+
+html { height: 100%; }
+
+body {
+  min-height: 100%;
+  background: var(--bg);
+  font-family: 'Inter', sans-serif;
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* ── SCREENS ──────────────────────────────────────── */
+.screen {
+  display: none;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  animation: fadeUp .3s ease;
+}
+.screen.active { display: flex; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.inner {
+  width: 100%;
+  max-width: 460px;
+}
+
+/* ── LOGO ─────────────────────────────────────────── */
+.logo {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+.logo-he {
+  font-family: 'Frank Ruhl Libre', serif;
+  font-size: 4rem;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  display: block;
+}
+.logo-en {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 0.3rem;
+  display: block;
+}
+
+/* ── PROMPT ───────────────────────────────────────── */
+.prompt {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.45rem;
+  text-align: center;
+  color: var(--navy);
+  margin-bottom: 1.75rem;
+  line-height: 1.35;
+}
+
+/* ── TIME BUTTONS ─────────────────────────────────── */
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.time-btn {
+  background: var(--navy);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  padding: 1.2rem 1.5rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background .18s, transform .18s, box-shadow .18s;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.time-btn:hover, .time-btn:focus-visible {
+  background: var(--gold);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  outline: none;
+}
+.time-btn .t-label {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.time-btn .t-sub {
+  font-size: 0.8rem;
+  font-weight: 300;
+  opacity: .78;
+}
+
+/* ── TOPIC BUTTONS ────────────────────────────────── */
+.topic-btn {
+  background: var(--white);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .18s, transform .18s, box-shadow .18s;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.topic-btn:hover, .topic-btn:focus-visible {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  outline: none;
+}
+.topic-btn .tp-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.topic-btn .tp-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* ── BACK BUTTON ──────────────────────────────────── */
+.back-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0.25rem 0;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: color .15s;
+}
+.back-btn:hover { color: var(--navy); }
+
+/* ── CONTENT SCREEN ───────────────────────────────── */
+#screen-content {
+  justify-content: flex-start;
+  padding-top: 2rem;
+}
+#screen-content .inner {
+  max-width: 560px;
+}
+
+.content-header {
+  margin-bottom: 1.25rem;
+}
+.content-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+.content-ref {
+  font-size: 0.8rem;
+  color: var(--gold);
+  font-weight: 500;
+  letter-spacing: .03em;
+  margin-top: 0.2rem;
+  display: block;
+}
+
+.time-badge {
+  display: inline-block;
+  background: var(--gold-lt);
+  color: var(--navy);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  border-radius: 20px;
+  padding: 0.2rem 0.65rem;
+  margin-bottom: 0.6rem;
+}
+
+/* ── CARD ─────────────────────────────────────────── */
+.content-card {
+  background: var(--white);
+  border-radius: 18px;
+  padding: 1.6rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.he-text {
+  font-family: 'Frank Ruhl Libre', serif;
+  font-size: 1.45rem;
+  line-height: 2;
+  text-align: right;
+  direction: rtl;
+  color: var(--navy);
+  margin-bottom: 1.1rem;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.1rem 0;
+}
+
+.en-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: #2d3047;
+}
+.en-text p { margin-bottom: 0.75rem; }
+.en-text p:last-child { margin-bottom: 0; }
+
+/* ── LOADING ──────────────────────────────────────── */
+.loader {
+  text-align: center;
+  padding: 3.5rem 2rem;
+  color: var(--muted);
+}
+.dots {
+  display: inline-flex;
+  gap: 7px;
+  margin-bottom: 1rem;
+}
+.dots span {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: pulse 1.3s ease-in-out infinite;
+}
+.dots span:nth-child(2) { animation-delay: .2s; }
+.dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes pulse {
+  0%, 80%, 100% { transform: scale(.7); opacity: .4; }
+  40%            { transform: scale(1.1); opacity: 1; }
+}
+.loader-msg { font-size: 0.88rem; }
+
+/* ── FOOTER ───────────────────────────────────────── */
+.content-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding-bottom: 2rem;
+}
+.more-btn {
+  width: 100%;
+  background: var(--navy);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.95rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .18s, transform .18s;
+}
+.more-btn:hover { background: var(--gold); transform: translateY(-1px); }
+
+.sefaria-link {
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-decoration: none;
+  transition: color .15s;
+}
+.sefaria-link:hover { color: var(--gold); }
+
+/* ── ERROR ────────────────────────────────────────── */
+.error-card {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.error-card .err-detail {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  color: #aaa;
+}
+
+@media (max-width: 400px) {
+  .he-text { font-size: 1.25rem; }
+  .prompt   { font-size: 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 1 — TIME
+     ══════════════════════════════════════════════════ -->
+<div id="screen-time" class="screen active">
+  <div class="inner">
+    <div class="logo">
+      <span class="logo-he">תורה</span>
+      <span class="logo-en">Torah Time</span>
+    </div>
+    <p class="prompt">How much time do you have?</p>
+    <div class="btn-stack">
+      <button class="time-btn" onclick="selectTime('30s')">
+        <span class="t-label">30 seconds</span>
+        <span class="t-sub">A single verse or teaching</span>
+      </button>
+      <button class="time-btn" onclick="selectTime('5m')">
+        <span class="t-label">5 minutes</span>
+        <span class="t-sub">A meaningful learning</span>
+      </button>
+      <button class="time-btn" onclick="selectTime('30m')">
+        <span class="t-label">Half an hour</span>
+        <span class="t-sub">A full study session</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 2 — TOPIC
+     ══════════════════════════════════════════════════ -->
+<div id="screen-topic" class="screen">
+  <div class="inner">
+    <button class="back-btn" onclick="goTo('time')">&#8592; Back</button>
+    <p class="prompt">What do you want to study?</p>
+    <div class="btn-stack">
+      <button class="topic-btn" onclick="selectTopic('parshah')">
+        <span class="tp-name">Weekly Parshah</span>
+        <span class="tp-sub">This week's Torah portion</span>
+      </button>
+      <button class="topic-btn" onclick="selectTopic('emunah')">
+        <span class="tp-name">Emunah</span>
+        <span class="tp-sub">Faith, mussar &amp; character — Pirkei Avot, Mesillat Yesharim</span>
+      </button>
+      <button class="topic-btn" onclick="selectTopic('mishnah')">
+        <span class="tp-name">Mishnah</span>
+        <span class="tp-sub">Oral Torah, concise halachah</span>
+      </button>
+      <button class="topic-btn" onclick="selectTopic('gemara')">
+        <span class="tp-name">Gemara</span>
+        <span class="tp-sub">Today's Daf Yomi</span>
+      </button>
+      <button class="topic-btn" onclick="selectTopic('halachah')">
+        <span class="tp-name">Halachah</span>
+        <span class="tp-sub">Practical Jewish law — Kitzur Shulchan Aruch</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 3 — CONTENT
+     ══════════════════════════════════════════════════ -->
+<div id="screen-content" class="screen">
+  <div class="inner">
+    <button class="back-btn" onclick="goTo('topic')">&#8592; Back</button>
+
+    <div class="content-header">
+      <span class="time-badge" id="time-badge"></span>
+      <h2 class="content-title" id="content-title">Loading…</h2>
+      <span class="content-ref" id="content-ref"></span>
+    </div>
+
+    <div id="content-body">
+      <div class="content-card loader" id="loader">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <p class="loader-msg">Fetching from Sefaria…</p>
+      </div>
+      <div id="content-display" style="display:none;"></div>
+    </div>
+
+    <div class="content-footer" id="content-footer" style="display:none;">
+      <button class="more-btn" onclick="nextContent()">Learn More &#8594;</button>
+      <a class="sefaria-link" id="sefaria-link" href="https://www.sefaria.org" target="_blank">
+        Open in Sefaria &#8599;
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCRIPT
+     ══════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ── State ────────────────────────────────────────────
+let selTime  = null;
+let selTopic = null;
+let session  = 0;   // increments on "More" to rotate content
+
+const TIME_LABELS = { '30s': '30 Seconds', '5m': '5 Minutes', '30m': 'Half an Hour' };
+const TOPIC_NAMES = {
+  parshah:  'Weekly Parshah',
+  emunah:   'Emunah',
+  mishnah:  'Mishnah',
+  gemara:   'Gemara (Daf Yomi)',
+  halachah: 'Halachah',
+};
+
+// ── Navigation ───────────────────────────────────────
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function selectTime(t) {
+  selTime = t;
+  goTo('topic');
+}
+
+function selectTopic(t) {
+  selTopic = t;
+  session  = 0;
+  goTo('content');
+  loadContent();
+}
+
+function nextContent() {
+  session++;
+  loadContent();
+}
+
+// ── Helpers ──────────────────────────────────────────
+function dayOfYear() {
+  const n = new Date(), s = new Date(n.getFullYear(), 0, 0);
+  return Math.floor((n - s) / 86400000);
+}
+
+function pick(arr, offset = 0) {
+  return arr[(dayOfYear() + offset + session) % arr.length];
+}
+
+// Flatten Sefaria's deeply-nested text arrays into a string array
+function flatten(v) {
+  if (!v) return [];
+  if (typeof v === 'string') return v ? [v] : [];
+  if (Array.isArray(v)) return v.flatMap(flatten).filter(Boolean);
+  return [];
+}
+
+// Wrap an array of strings as numbered paragraphs in HTML
+function asParas(arr, numbered = false) {
+  return arr.map((t, i) =>
+    numbered
+      ? `<p><span style="color:var(--gold);font-size:.8rem;font-weight:600;margin-right:.4rem;">${i+1}</span>${t}</p>`
+      : `<p>${t}</p>`
+  ).join('');
+}
+
+// ── Sefaria API ──────────────────────────────────────
+const API = 'https://www.sefaria.org/api';
+
+async function sefText(ref, commentary = false) {
+  const url = `${API}/texts/${encodeURIComponent(ref)}?commentary=${commentary?1:0}&context=0&pad=0`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${r.status} for ${ref}`);
+  return r.json();
+}
+
+async function sefCalendars() {
+  const r = await fetch(`${API}/calendars`);
+  if (!r.ok) throw new Error('Calendar API failed');
+  return r.json();
+}
+
+function findCal(items, ...keywords) {
+  return items.find(c =>
+    c.title && keywords.some(k =>
+      (c.title.en || '').toLowerCase().includes(k.toLowerCase())
+    )
+  );
+}
+
+// ── Content Builders ─────────────────────────────────
+
+async function buildParshah() {
+  const cal   = await sefCalendars();
+  const item  = findCal(cal.calendar_items, 'Parashat', 'Parasha');
+  if (!item) throw new Error('Parshah not found in calendar');
+
+  const name  = item.displayValue?.en || item.url;
+  const heNm  = item.displayValue?.he || '';
+  const ref   = item.ref || item.url;   // e.g. "Genesis 32:4-36:43"
+  const url   = `https://www.sefaria.org/${encodeURIComponent(item.url)}`;
+
+  if (selTime === '30s') {
+    // first verse of the parshah
+    const firstVerse = ref.split('-')[0].trim();
+    const d = await sefText(firstVerse);
+    const he = flatten(d.he).join(' ');
+    const en = flatten(d.text).join(' ');
+    return { title: `Parashat ${name}`, heTitle: heNm, ref: d.ref || firstVerse, he, en, url };
+  }
+
+  // For 5m / 30m: fetch full parshah text, then slice
+  const d  = await sefText(item.url);
+  const he = flatten(d.he);
+  const en = flatten(d.text);
+  const limit = selTime === '5m' ? 12 : he.length;
+  const note  = selTime === '5m' ? 'First aliyah' : 'Full portion';
+
+  return {
+    title: `Parashat ${name}`,
+    heTitle: heNm,
+    ref: `${d.ref || ref} — ${note}`,
+    he: he.slice(0, limit).join(' '),
+    en: asParas(en.slice(0, limit), true),
+    isHtml: true,
+    url,
+  };
+}
+
+async function buildEmunah() {
+  const AVOT_CH = [1, 2, 3, 4, 5, 6];
+
+  if (selTime === '30s') {
+    const ch  = pick(AVOT_CH);
+    const ref = `Pirkei_Avot.${ch}.${(dayOfYear() % 10) + 1}`;
+    try {
+      const d  = await sefText(ref);
+      const he = flatten(d.he);
+      const en = flatten(d.text);
+      return {
+        title: 'Pirkei Avot',
+        ref: d.ref || ref,
+        he: he[0] || '',
+        en: en[0] || '',
+        url: `https://www.sefaria.org/${encodeURIComponent(ref)}`,
+      };
+    } catch {
+      // fallback to 1:1
+    }
+    const d  = await sefText('Pirkei_Avot.1.1');
+    return {
+      title: 'Pirkei Avot',
+      ref: 'Avot 1:1',
+      he: flatten(d.he)[0] || '',
+      en: flatten(d.text)[0] || '',
+      url: 'https://www.sefaria.org/Pirkei_Avot.1.1',
+    };
+  }
+
+  if (selTime === '5m') {
+    const ch  = pick(AVOT_CH);
+    const ref = `Pirkei_Avot.${ch}`;
+    const d   = await sefText(ref);
+    const en  = flatten(d.text);
+    return {
+      title: `Pirkei Avot — Chapter ${ch}`,
+      ref: d.ref || ref,
+      he: flatten(d.he).join(' '),
+      en: asParas(en, true),
+      isHtml: true,
+      url: `https://www.sefaria.org/${encodeURIComponent(ref)}`,
+    };
+  }
+
+  // 30m — Mesillat Yesharim chapter
+  const chapter = (dayOfYear() + session) % 26 + 1;
+  const ref = `Mesillat_Yesharim.${chapter}`;
+  try {
+    const d  = await sefText(ref);
+    const en = flatten(d.text);
+    return {
+      title: `Mesillat Yesharim — Chapter ${chapter}`,
+      ref: d.ref || ref,
+      he: flatten(d.he).join(' '),
+      en: asParas(en),
+      isHtml: true,
+      url: `https://www.sefaria.org/${encodeURIComponent(ref)}`,
+    };
+  } catch {
+    // fallback to full Pirkei Avot chapter
+    const ch  = pick(AVOT_CH);
+    const ref2 = `Pirkei_Avot.${ch}`;
+    const d   = await sefText(ref2);
+    const en  = flatten(d.text);
+    return {
+      title: `Pirkei Avot — Chapter ${ch}`,
+      ref: d.ref || ref2,
+      he: flatten(d.he).join(' '),
+      en: asParas(en, true),
+      isHtml: true,
+      url: `https://www.sefaria.org/${encodeURIComponent(ref2)}`,
+    };
+  }
+}
+
+async function buildMishnah() {
+  // Try Mishnah Yomit from calendar first (5m / 30m)
+  const TRACTATES = ['Berakhot', 'Shabbat', 'Eruvin', 'Pesachim', 'Yoma', 'Sukkah', 'Beitzah', 'Rosh_Hashanah', 'Taanit'];
+
+  if (selTime === '30s') {
+    // Try calendar's Mishnah Yomit for a single mishnah
+    try {
+      const cal  = await sefCalendars();
+      const item = findCal(cal.calendar_items, 'Mishnah', 'Mishna');
+      if (item?.ref) {
+        const d  = await sefText(item.ref);
+        const he = flatten(d.he);
+        const en = flatten(d.text);
+        return {
+          title: item.displayValue?.en || 'Mishnah Yomit',
+          ref: d.ref || item.ref,
+          he: he[0] || he.join(' '),
+          en: en[0] || en.join(' '),
+          url: `https://www.sefaria.org/${encodeURIComponent(item.ref)}`,
+        };
+      }
+    } catch {}
+    // fallback: Berakhot 1:1
+    const tr  = pick(TRACTATES);
+    const ref = `Mishnah_${tr}.1.1`;
+    try {
+      const d  = await sefText(ref);
+      return {
+        title: `Mishnah ${tr.replace('_', ' ')}`,
+        ref: d.ref || ref,
+        he: flatten(d.he)[0] || '',
+        en: flatten(d.text)[0] || '',
+        url: `https://www.sefaria.org/${encodeURIComponent(ref)}`,
+      };
+    } catch {
+      const d  = await sefText('Mishnah_Berakhot.1.1');
+      return {
+        title: 'Mishnah Berakhot',
+        ref: 'Berakhot 1:1',
+        he: flatten(d.he)[0] || '',
+        en: flatten(d.text)[0] || '',
+        url: 'https://www.sefaria.org/Mishnah_Berakhot.1.1',
+      };
+    }
+  }
+
+  // 5m: one chapter
+  const tr  = pick(TRACTATES);
+  const ch  = (dayOfYear() + session) % 9 + 1;
+  const ref = `Mishnah_${tr}.${ch}`;
+  try {
+    const d  = await sefText(ref);
+    const en = flatten(d.text);
+    return {
+      title: `Mishnah ${tr.replace('_', ' ')} ${ch}`,
+      ref: d.ref || ref,
+      he: flatten(d.he).join(' '),
+      en: asParas(en, true),
+      isHtml: true,
+      url: `https://www.sefaria.org/${encodeURIComponent(ref)}`,
+    };
+  } catch {
+    const d  = await sefText(`Mishnah_Berakhot.${(ch % 9) + 1}`);
+    const en = flatten(d.text);
+    return {
+      title: 'Mishnah Berakhot',
+      ref: d.ref || '',
+      he: flatten(d.he).join(' '),
+      en: asParas(en, true),
+      isHtml: true,
+      url: 'https://www.sefaria.org/Mishnah_Berakhot',
+    };
+  }
+}
+
+async function buildGemara() {
+  // Always try Daf Yomi from calendar
+  let dafRef = null, dafName = null;
+  try {
+    const cal  = await sefCalendars();
+    const item = findCal(cal.calendar_items, 'Daf Yomi', 'Daf');
+    if (item) {
+      dafRef  = item.ref || item.url;
+      dafName = item.displayValue?.en || dafRef;
+    }
+  } catch {}
+
+  if (!dafRef) {
+    // Fallback: rotate through Berakhot
+    const pages = ['Berakhot.2a','Berakhot.2b','Berakhot.3a','Berakhot.3b','Berakhot.4a',
+                   'Berakhot.5a','Berakhot.5b','Berakhot.6a','Berakhot.6b','Berakhot.7a'];
+    dafRef  = pick(pages);
+    dafName = dafRef.replace('.', ' ');
+  }
+
+  const d  = await sefText(dafRef);
+  const he = flatten(d.he);
+  const en = flatten(d.text);
+
+  const limit = selTime === '30s' ? 2 : selTime === '5m' ? 10 : he.length;
+
+  return {
+    title: `Daf Yomi — ${dafName}`,
+    ref: d.ref || dafRef,
+    he: he.slice(0, limit).join(' '),
+    en: selTime === '30s'
+      ? en.slice(0, limit).join(' ')
+      : asParas(en.slice(0, limit)),
+    isHtml: selTime !== '30s',
+    url: `https://www.sefaria.org/${encodeURIComponent(dafRef)}`,
+  };
+}
+
+async function buildHalachah() {
+  const maxCh = 221; // Kitzur has 221 chapters
+  const ch    = (dayOfYear() + session) % maxCh + 1;
+
+  if (selTime === '30s') {
+    // single siman
+    const ref = `Kitzur_Shulchan_Aruch.${ch}.1`;
+    try {
+      const d  = await sefText(ref);
+      return {
+        title: 'Kitzur Shulchan Aruch',
+        ref: `Siman ${ch}:1`,
+        he: flatten(d.he)[0] || flatten(d.he).join(' '),
+        en: flatten(d.text)[0] || flatten(d.text).join(' '),
+        url: `https://www.sefaria.org/Kitzur_Shulchan_Aruch.${ch}.1`,
+      };
+    } catch {
+      const d  = await sefText('Kitzur_Shulchan_Aruch.1.1');
+      return {
+        title: 'Kitzur Shulchan Aruch',
+        ref: 'Siman 1:1',
+        he: flatten(d.he)[0] || '',
+        en: flatten(d.text)[0] || '',
+        url: 'https://www.sefaria.org/Kitzur_Shulchan_Aruch.1.1',
+      };
+    }
+  }
+
+  // 5m / 30m: full chapter
+  const ref = `Kitzur_Shulchan_Aruch.${ch}`;
+  try {
+    const d  = await sefText(ref);
+    const en = flatten(d.text);
+    const he = flatten(d.he);
+    return {
+      title: `Kitzur Shulchan Aruch — Siman ${ch}`,
+      ref: d.ref || ref,
+      he: he.join(' '),
+      en: asParas(en, true),
+      isHtml: true,
+      url: `https://www.sefaria.org/${encodeURIComponent(ref)}`,
+    };
+  } catch {
+    // fallback to Mishneh Torah for 30m
+    if (selTime === '30m') {
+      const topics = [
+        'Mishneh_Torah,_Laws_of_Character_Traits.1',
+        'Mishneh_Torah,_Laws_of_Torah_Study.1',
+        'Mishneh_Torah,_Laws_of_Prayer_and_the_Priestly_Blessing.1',
+      ];
+      const r  = pick(topics);
+      const d  = await sefText(r);
+      const en = flatten(d.text);
+      return {
+        title: 'Mishneh Torah',
+        ref: d.ref || r,
+        he: flatten(d.he).join(' '),
+        en: asParas(en),
+        isHtml: true,
+        url: `https://www.sefaria.org/${encodeURIComponent(r)}`,
+      };
+    }
+    const d  = await sefText('Kitzur_Shulchan_Aruch.1');
+    const en = flatten(d.text);
+    return {
+      title: 'Kitzur Shulchan Aruch — Siman 1',
+      ref: 'Kitzur 1',
+      he: flatten(d.he).join(' '),
+      en: asParas(en, true),
+      isHtml: true,
+      url: 'https://www.sefaria.org/Kitzur_Shulchan_Aruch.1',
+    };
+  }
+}
+
+// ── Main Loader ───────────────────────────────────────
+async function loadContent() {
+  // Reset UI
+  document.getElementById('content-title').textContent = TOPIC_NAMES[selTopic] || '';
+  document.getElementById('content-ref').textContent   = '';
+  document.getElementById('time-badge').textContent    = TIME_LABELS[selTime] || '';
+  document.getElementById('loader').style.display      = 'flex';
+  document.getElementById('loader').style.flexDirection= 'column';
+  document.getElementById('loader').style.alignItems   = 'center';
+  document.getElementById('content-display').style.display = 'none';
+  document.getElementById('content-footer').style.display  = 'none';
+
+  try {
+    let content;
+    switch (selTopic) {
+      case 'parshah':  content = await buildParshah();  break;
+      case 'emunah':   content = await buildEmunah();   break;
+      case 'mishnah':  content = await buildMishnah();  break;
+      case 'gemara':   content = await buildGemara();   break;
+      case 'halachah': content = await buildHalachah(); break;
+      default: throw new Error('Unknown topic');
+    }
+    renderContent(content);
+  } catch (err) {
+    console.error(err);
+    showError(err.message);
+  }
+}
+
+function renderContent(c) {
+  document.getElementById('loader').style.display = 'none';
+
+  document.getElementById('content-title').textContent = c.title  || '';
+  document.getElementById('content-ref').textContent   = c.ref    || '';
+
+  let html = '<div class="content-card">';
+
+  const heStr = (c.he || '').replace(/<br\s*\/?>/gi, ' ').trim();
+  if (heStr) {
+    html += `<div class="he-text">${heStr}</div>`;
+    if (c.en) html += '<hr class="divider">';
+  }
+
+  const enStr = (c.en || '').trim();
+  if (enStr) {
+    if (c.isHtml) {
+      html += `<div class="en-text">${enStr}</div>`;
+    } else {
+      html += `<div class="en-text"><p>${enStr}</p></div>`;
+    }
+  }
+
+  html += '</div>';
+
+  const display = document.getElementById('content-display');
+  display.innerHTML = html;
+  display.style.display = 'block';
+
+  document.getElementById('sefaria-link').href = c.url || 'https://www.sefaria.org';
+  document.getElementById('content-footer').style.display = 'flex';
+
+  window.scrollTo(0, 0);
+}
+
+function showError(msg) {
+  document.getElementById('loader').style.display = 'none';
+  document.getElementById('content-display').innerHTML = `
+    <div class="content-card">
+      <div class="error-card">
+        <p>Could not load content. Check your connection and try again.</p>
+        <p class="err-detail">${msg || ''}</p>
+      </div>
+    </div>`;
+  document.getElementById('content-display').style.display = 'block';
+  document.getElementById('content-footer').style.display  = 'flex';
+}
+</script>
+</body>
+</html>

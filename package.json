@@ -1,0 +1,24 @@
+{
+  "name": "torah-time",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Torah Time — a full-stack Torah learning tracker built on the Sefaria API",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c yellow,cyan \"npm:dev -w server\" \"npm:dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
+    "test": "npm test -w server",
+    "db:migrate": "npm run db:migrate -w server",
+    "db:seed": "npm run db:seed -w server"
+  },
+  "devDependencies": {
+    "concurrently": "10.0.7"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
